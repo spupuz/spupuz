@@ -40,11 +40,15 @@ echo ""
 # 2. Check README for broken links
 echo "2. Checking README links..."
 if [ -f README.md ]; then
-    broken_links=$(grep -oP 'https?://[^\s<>"]+' README.md 2>/dev/null | while read -r url; do
-        if ! curl --output /dev/null --silent --head --fail --max-time 10 "$url" 2>/dev/null; then
+    # Exclude the closing ")" of markdown links so the URL stays valid.
+    broken_links=$(grep -oP 'https?://[^\s<>")]+' README.md 2>/dev/null | sort -u | while read -r url; do
+        # Some endpoints reject HEAD (e.g. Cloudflare Workers return 405), so fall back to GET.
+        if ! curl --output /dev/null --silent --head --fail --max-time 10 "$url" 2>/dev/null \
+            && ! curl --output /dev/null --silent --fail --max-time 10 "$url" 2>/dev/null; then
             echo "$url"
         fi
-    done | head -5)
+    # sed reads the whole stream so the upstream loop never dies on SIGPIPE (pipefail).
+    done | sed -n '1,5p')
     if [ -n "$broken_links" ]; then
         echo "  WARNING: Found potentially broken links:"
         echo "$broken_links"
