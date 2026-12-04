@@ -50,7 +50,7 @@
     </td>
     <td align="center" width="170">
       <a href="https://github.com/spupuz/OmniState">
-        <img src="https://raw.githubusercontent.com/spupuz/OmniState/main/server/favicon.svg" width="64" height="64" alt="OmniState"/>
+        <img src="https://raw.githubusercontent.com/spupuz/spupuz/main/assets/omnistate-logo.svg" width="64" height="64" alt="OmniState"/>
         <br/><b>OmniState</b>
         <br/><sub>MCP memory server · Python</sub>
         <br/><br/><img src="https://img.shields.io/github/stars/spupuz/OmniState?style=flat-square&label=stars&color=22d3ee" alt="OmniState stars"/>
