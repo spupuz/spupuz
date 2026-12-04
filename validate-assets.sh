@@ -41,7 +41,7 @@ echo ""
 echo "2. Checking README links..."
 if [ -f README.md ]; then
     broken_links=$(grep -oP 'https?://[^\s<>"]+' README.md 2>/dev/null | while read -r url; do
-        if ! curl --output /dev/null --silent --head --fail "$url" 2>/dev/null; then
+        if ! curl --output /dev/null --silent --head --fail --max-time 10 "$url" 2>/dev/null; then
             echo "$url"
         fi
     done | head -5)
