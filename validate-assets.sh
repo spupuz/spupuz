@@ -74,6 +74,26 @@ if [ -f README.md ]; then
 fi
 echo ""
 
+# 4. Validate all SVG references in README exist as files
+echo "4. Validating README SVG references against assets..."
+if [ -f README.md ]; then
+    missing_assets=0
+    for url in $(grep -oP 'https://raw.githubusercontent.com/spupuz/spupuz/main/assets/[^")]+' README.md | sed 's|.*/||' | sort -u); do
+        if [ ! -f "assets/$url" ]; then
+            echo "  MISSING: $url referenced in README but not found in assets/"
+            missing_assets=$((missing_assets + 1))
+        fi
+    done
+    if [ "$missing_assets" -eq 0 ]; then
+        echo "  OK: All SVG references in README have corresponding asset files"
+    else
+        errors=$((errors + missing_assets))
+    fi
+else
+    echo "  SKIP: No README.md found"
+fi
+echo ""
+
 echo "=== Summary ==="
 echo "Fixes applied: $fixes_applied"
 echo "Errors: $errors"
