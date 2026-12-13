@@ -8,6 +8,7 @@ REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$REPO_DIR"
 
 errors=0
+warnings=0
 fixes_applied=0
 
 echo "=== spupuz Repository Asset Validator ==="
@@ -41,7 +42,7 @@ echo ""
 echo "2. Checking README links..."
 if [ -f README.md ]; then
     # Exclude the closing ")" of markdown links so the URL stays valid.
-    broken_links=$(grep -oP 'https?://[^\s<>")]+' README.md 2>/dev/null | sort -u | while read -r url; do
+    broken_links=$(grep -oP 'https?://[^\s<>"\)]+' README.md 2>/dev/null | sort -u | while read -r url; do
         # Some endpoints reject HEAD (e.g. Cloudflare Workers return 405), so fall back to GET.
         if ! curl --output /dev/null --silent --head --fail --max-time 10 "$url" 2>/dev/null \
             && ! curl --output /dev/null --silent --fail --max-time 10 "$url" 2>/dev/null; then
@@ -94,9 +95,28 @@ else
 fi
 echo ""
 
+# 5. Check for duplicate SVG references in README
+echo "5. Checking for duplicate SVG references in README..."
+if [ -f README.md ]; then
+    duplicate_count=0
+    for url in $(grep -oP 'https://raw.githubusercontent.com/spupuz/spupuz/main/assets/[^")]+' README.md | sed 's|.*/||' | sort | uniq -d); do
+        echo "  WARNING: $url referenced multiple times in README (may be intentional)"
+        duplicate_count=$((duplicate_count + 1))
+    done
+    if [ "$duplicate_count" -eq 0 ]; then
+        echo "  OK: No duplicate SVG references found"
+    else
+        warnings=$((warnings + duplicate_count))
+    fi
+else
+    echo "  SKIP: No README.md found"
+fi
+echo ""
+
 echo "=== Summary ==="
 echo "Fixes applied: $fixes_applied"
 echo "Errors: $errors"
+echo "Warnings: $warnings"
 
 if [ "$errors" -eq 0 ]; then
     echo "All checks passed!"
