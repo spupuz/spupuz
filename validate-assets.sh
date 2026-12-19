@@ -24,8 +24,15 @@ for svg in assets/*.svg; do
         echo "  WARNING: $basename_svg - missing aria-label"
         # Auto-fix: add aria-label from filename (strip extension)
         label_name="$(basename "$svg" .svg)"
+        # SECURITY: Escape label_name for safe use in sed replacement (prevent injection)
+        # Escape backslashes first, then forward slashes, ampersands, and other sed special chars
+        escaped_label="${label_name//\\/\\\\}"
+        escaped_label="${escaped_label//\//\\/}"
+        escaped_label="${escaped_label//&/\\&}"
+        escaped_label="${escaped_label//|/\\|}"
+        escaped_label="${escaped_label//\$/\\$}"
         # Insert aria-label after the opening <svg tag, before other attributes
-        if sed -i "s|^<svg |<svg aria-label=\"$label_name\" |" "$svg"; then
+        if sed -i "s|^<svg |<svg aria-label=\"$escaped_label\" |" "$svg"; then
             echo "  FIXED: Added aria-label to $basename_svg"
             fixes_applied=$((fixes_applied + 1))
         else
