@@ -49,14 +49,22 @@ echo ""
 echo "2. Checking README links..."
 if [ -f README.md ]; then
     # Exclude the closing ")" of markdown links so the URL stays valid.
-    broken_links=$(grep -oP 'https?://[^\s<>"\)]+' README.md 2>/dev/null | sort -u | while read -r url; do
+    # Bolt: probe endpoints concurrently instead of blocking on one curl round-trip at a
+    # time. With 52 unique links this cuts the wall-clock wait from ~52 serialized
+    # requests to ~52/jobs. LINK_CHECK_JOBS allows tuning for rate-limited hosts.
+    check_url() {
+        local url="$1"
         # Some endpoints reject HEAD (e.g. Cloudflare Workers return 405), so fall back to GET.
         if ! curl --output /dev/null --silent --head --fail --max-time 10 "$url" 2>/dev/null \
             && ! curl --output /dev/null --silent --fail --max-time 10 "$url" 2>/dev/null; then
-            echo "$url"
+            printf '%s\n' "$url"
         fi
-    # sed reads the whole stream so the upstream loop never dies on SIGPIPE (pipefail).
-    done | sed -n '1,5p')
+    }
+    export -f check_url
+    # -r keeps an empty link list safe; sed reads the whole stream so workers never die on SIGPIPE (pipefail).
+    broken_links=$(grep -oP 'https?://[^\s<>"\)]+' README.md 2>/dev/null | sort -u \
+        | xargs -r -P "${LINK_CHECK_JOBS:-8}" -n 1 bash -c 'check_url "$1"' _ \
+        | sed -n '1,5p')
     if [ -n "$broken_links" ]; then
         echo "  WARNING: Found potentially broken links:"
         echo "$broken_links"
