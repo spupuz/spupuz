@@ -128,6 +128,23 @@ else
 fi
 echo ""
 
+# 6. Check SVG content safety (no script/injection)
+echo "6. Checking SVG content safety..."
+unsafe=0
+for svg in assets/*.svg; do
+    [ -f "$svg" ] || continue
+    if grep -qiE '<script|on[a-z]+[[:space:]]*=|javascript:' "$svg"; then
+        echo "  UNSAFE: $svg contains script/event-handler/javascript: content"
+        unsafe=$((unsafe + 1))
+    fi
+done
+if [ "$unsafe" -eq 0 ]; then
+    echo "  OK: No unsafe SVG content found"
+else
+    errors=$((errors + unsafe))
+fi
+echo ""
+
 echo "=== Summary ==="
 echo "Fixes applied: $fixes_applied"
 echo "Errors: $errors"
