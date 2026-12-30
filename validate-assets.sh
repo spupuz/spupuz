@@ -55,8 +55,10 @@ if [ -f README.md ]; then
     check_url() {
         local url="$1"
         # Some endpoints reject HEAD (e.g. Cloudflare Workers return 405), so fall back to GET.
-        if ! curl --output /dev/null --silent --head --fail --max-time 10 "$url" 2>/dev/null \
-            && ! curl --output /dev/null --silent --fail --max-time 10 "$url" 2>/dev/null; then
+        # --connect-timeout bounds DNS/connect wait separately from the total budget so a
+        # dead host fails fast instead of consuming the full 10s on both HEAD and GET.
+        if ! curl --output /dev/null --silent --head --fail --connect-timeout 5 --max-time 10 "$url" 2>/dev/null \
+            && ! curl --output /dev/null --silent --fail --connect-timeout 5 --max-time 10 "$url" 2>/dev/null; then
             printf '%s\n' "$url"
         fi
     }
