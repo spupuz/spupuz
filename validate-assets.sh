@@ -31,8 +31,12 @@ for svg in assets/*.svg; do
         escaped_label="${escaped_label//&/\\&}"
         escaped_label="${escaped_label//|/\\|}"
         escaped_label="${escaped_label//\$/\\$}"
+        # CI can disable auto-fixes so checks never mutate the working tree.
+        if [ "${VALIDATE_NO_FIX:-0}" = "1" ]; then
+            echo "  ERROR: $basename_svg - missing aria-label (auto-fix disabled)"
+            errors=$((errors + 1))
         # Insert aria-label after the opening <svg tag, before other attributes
-        if sed -i "s|^<svg |<svg aria-label=\"$escaped_label\" |" "$svg"; then
+        elif sed -i "s|^<svg |<svg aria-label=\"$escaped_label\" |" "$svg"; then
             echo "  FIXED: Added aria-label to $basename_svg"
             fixes_applied=$((fixes_applied + 1))
         else
@@ -47,7 +51,9 @@ echo ""
 
 # 2. Check README for broken links
 echo "2. Checking README links..."
-if [ -f README.md ]; then
+if [ "${SKIP_LINK_CHECK:-0}" = "1" ]; then
+    echo "  SKIP: Link checks disabled (SKIP_LINK_CHECK=1)"
+elif [ -f README.md ]; then
     # Exclude the closing ")" of markdown links so the URL stays valid.
     # Bolt: probe endpoints concurrently instead of blocking on one curl round-trip at a
     # time. With 52 unique links this cuts the wall-clock wait from ~52 serialized
