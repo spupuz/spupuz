@@ -93,7 +93,7 @@
   </tr>
 </table>
 
-More projects: <b>fail2ban-scripts</b> · <b>debian-disk-cleanup</b> · <b>vibe-nvr-site</b> (vibenvr.org)
+More projects: <b><a href="https://github.com/spupuz/fail2ban-scripts">fail2ban-scripts</a></b> · <b><a href="https://github.com/spupuz/debian-disk-cleanup">debian-disk-cleanup</a></b> · <b><a href="https://github.com/spupuz/vibe-nvr-site">vibe-nvr-site</a></b> (<a href="https://www.vibenvr.org">vibenvr.org</a>)
 
 ---
 
